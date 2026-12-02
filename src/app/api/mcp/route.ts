@@ -1,5 +1,4 @@
 import { createMcpHandler } from "mcp-handler";
-import { McpServer } from "@modelcontextprotocol/server";
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 import { authenticateMcpRequest, hasScope } from "@/lib/mcp-auth";
@@ -7,7 +6,7 @@ import { authenticateMcpRequest, hasScope } from "@/lib/mcp-auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const handler = createMcpHandler((server: McpServer) => {
+const handler = createMcpHandler((server) => {
   server.registerTool("create_episode", {
     title: "Criar episódio infantil",
     description: "Envia um tema ao agente Diretor para iniciar a produção de um episódio infantil 2D. Retorna imediatamente o ID do trabalho.",
