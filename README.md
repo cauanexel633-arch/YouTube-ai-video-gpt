@@ -33,7 +33,7 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 A produção passa por revisão humana obrigatória. Configure `APPROVAL_SECRET` e envie `POST /api/jobs/{id}/approve` com `Authorization: Bearer <segredo>`. O render worker então processa a fila. O dashboard e MCP só retornam URLs assinadas quando o MP4 existe no storage e o registro final foi persistido.
 
 ## Estado honesto do renderizador
-A versão atual produz um **animatic 2D funcional**: composição vetorial original simplificada, elenco por cena, movimento de câmera, diálogos via Piper e codificação MP4. Ainda não equivale a animação de estúdio com rigging avançado, IK, keyframes corporais completos, sincronização fonema-visema ou editor profissional com timeline. Esses módulos permanecem no roadmap e não são simulados como concluídos.
+A versão atual produz um **animatic 2D funcional**: composição vetorial original simplificada, elenco por cena, movimento de câmera, diálogos via Piper e codificação MP4. Já inclui mixagem de música procedural e overlays iniciais de boca por visema. Ainda não equivale a animação de estúdio: faltam rigging com bones/IK, keyframes corporais aplicados ao MP4 e editor profissional com timeline. O lip-sync atual é aproximado e não deve ser confundido com animação facial avançada.
 
 ## Operação
 A Vercel não executa renderização longa. Use processos/containers independentes para os dois workers. Configure CPU, memória, FFmpeg, Piper e modelo pt-BR adequados. Não coloque chaves no frontend. Faça backup do Neon antes de aplicar migrations em produção.
