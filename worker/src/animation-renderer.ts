@@ -25,7 +25,7 @@ export async function renderAnimatedScene(input:{ffmpeg:string;background:string
   graph.push("["+previous+"][sprite"+index+"]overlay=x='"+x+"':y='"+y+"':shortest=1["+next+"]");
   previous=next;
  });
- graph.push(buildLipSyncFilter("["+previous+"]format=yuv420p[vout]",input.cues,input.speakers).replace("[vout]","[vfinal]"));
+ graph.push(buildLipSyncFilter("["+previous+"]format=yuv420p[vout]",input.cues,input.speakers,input.tracks).replace("[vout]","[vfinal]"));
  args.push("-filter_complex",graph.join(";"),"-map","[vfinal]","-map","1:a","-af","apad","-t",String(input.duration),"-r",String(input.fps),"-c:v","libx264","-preset","veryfast","-crf","23","-c:a","aac","-b:a","128k","-shortest",input.output);
  await run(input.ffmpeg,args);
 }
