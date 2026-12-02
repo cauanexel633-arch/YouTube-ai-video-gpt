@@ -11,7 +11,7 @@ export async function POST(req:Request){
  try{
   await client.query("BEGIN");
   await client.query("SELECT pg_advisory_xact_lock(82411027)");
-  const count=await client.query("SELECT count(*)::int AS total FROM users");
+  const count=await client.query("SELECT count(*)::int AS total FROM users WHERE role='admin' AND password_hash IS NOT NULL");
   const role=Number(count.rows[0].total)===0?"admin":"user";
   const q=await client.query("INSERT INTO users(email,display_name,password_hash,role) VALUES($1,$2,$3,$4) RETURNING id,email,display_name,role",[x.email.toLowerCase(),x.display_name??null,hashPassword(x.password),role]);
   await client.query("COMMIT");
