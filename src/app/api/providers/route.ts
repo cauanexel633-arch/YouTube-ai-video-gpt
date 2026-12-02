@@ -18,7 +18,7 @@ export async function GET(req:Request){
   }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Database unavailable"},{status:503})}
 }
 export async function PUT(req:Request){
-  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
+  const user=await requireAdmin(req);if(!user)return NextResponse.json({error:"Acesso administrativo necessário"},{status:403});
   const parsed=schema.safeParse(await req.json());if(!parsed.success)return NextResponse.json({error:parsed.error.flatten()},{status:400});
   try{const q=await db().query("INSERT INTO provider_configs(provider,capability,config,enabled) VALUES('openrouter','chat',$1,true) ON CONFLICT(provider,capability) DO UPDATE SET config=EXCLUDED.config,enabled=true RETURNING config,enabled",[JSON.stringify(parsed.data)]);return NextResponse.json(q.rows[0])}
   catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Database unavailable"},{status:503})}
