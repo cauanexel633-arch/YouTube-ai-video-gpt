@@ -6,7 +6,7 @@
 - [x] Pipeline multiagente: pesquisa, roteiro, direção de arte, design de personagens, cenografia, produção, áudio e auditoria.
 - [x] Pesquisa preliminar via Wikipedia PT e referências registradas.
 - [x] Skills dinâmicas por agente e histórico de revisões.
-- [x] Modelos OpenRouter por agente, fallback entre modelos, retries para falhas transitórias e cache TTL em memória por processo.
+- [x] Modelos OpenRouter por agente, fallback entre modelos, retries, cache TTL persistente no Neon e limite global de requisições por minuto.
 - [x] ComfyUI opcional para fundos; fallback vetorial quando indisponível.
 - [x] Biblioteca de personagens com criação, edição e versionamento.
 - [x] Editor inicial com canvas, seleção de cena, timeline básica e tracks/keyframes JSON.
