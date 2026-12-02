@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { db } from "./db";
 
 type CacheEntry = { expiresAt: number; value: unknown };
 const responseCache = new Map<string, CacheEntry>();
@@ -10,7 +11,6 @@ function cacheGet<T>(key: string): T | undefined {
   if (entry.expiresAt <= Date.now()) { responseCache.delete(key); return undefined; }
   return entry.value as T;
 }
-
 function cacheSet(key: string, value: unknown) {
   const ttl = Number(process.env.AI_CACHE_TTL_MS ?? 300000);
   if (ttl <= 0) return;
@@ -20,15 +20,23 @@ function cacheSet(key: string, value: unknown) {
   }
   responseCache.set(key, { value, expiresAt: Date.now() + ttl });
 }
-
 function modelCandidates(requested?: string) {
-  const configured = (process.env.OPENROUTER_FALLBACK_MODELS ?? "")
-    .split(",").map(value => value.trim()).filter(Boolean);
+  const configured = (process.env.OPENROUTER_FALLBACK_MODELS ?? "").split(",").map(value => value.trim()).filter(Boolean);
   return [...new Set([requested, process.env.OPENROUTER_MODEL, ...configured, "openrouter/free"].filter(Boolean) as string[])];
 }
+function wait(ms: number) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-function wait(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+async function acquireProviderSlot() {
+  const limit = Math.max(1, Number(process.env.OPENROUTER_RPM ?? 30));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await db().query(
+      "INSERT INTO provider_rate_limits(provider,window_start,request_count) VALUES($1,date_trunc('minute',now()),1) ON CONFLICT(provider,window_start) DO UPDATE SET request_count=provider_rate_limits.request_count+1 RETURNING request_count,window_start",
+      ["openrouter"]
+    );
+    if (Number(result.rows[0].request_count) <= limit) return;
+    const windowEnd = new Date(result.rows[0].window_start).getTime() + 60000;
+    await wait(Math.max(250, windowEnd - Date.now() + 50));
+  }
 }
 
 export async function askJSON<T>(system: string, user: string, model?: string): Promise<T> {
@@ -39,6 +47,10 @@ export async function askJSON<T>(system: string, user: string, model?: string): 
   if (cacheEnabled) {
     const cached = cacheGet<T>(cacheKey);
     if (cached !== undefined) return cached;
+    try {
+      const stored = await db().query("SELECT response FROM ai_response_cache WHERE cache_key=$1 AND expires_at>now()", [cacheKey]);
+      if (stored.rowCount) { cacheSet(cacheKey, stored.rows[0].response); return stored.rows[0].response as T; }
+    } catch { /* Persistent cache is optional until migration 0008 is applied. */ }
   }
 
   const base = (process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/$/, "");
@@ -49,6 +61,7 @@ export async function askJSON<T>(system: string, user: string, model?: string): 
   for (const candidate of modelCandidates(model)) {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
+        try { await acquireProviderSlot(); } catch { /* Use provider-side limits if shared DB limits are unavailable. */ }
         const response = await fetch(base + "/chat/completions", {
           method: "POST",
           signal: AbortSignal.timeout(timeout),
@@ -84,7 +97,16 @@ export async function askJSON<T>(system: string, user: string, model?: string): 
           break;
         }
         const parsed = JSON.parse(content) as T;
-        if (cacheEnabled) cacheSet(cacheKey, parsed);
+        if (cacheEnabled) {
+          cacheSet(cacheKey, parsed);
+          try {
+            const ttl = String(Math.max(0, Number(process.env.AI_CACHE_TTL_MS ?? 300000)));
+            await db().query(
+              "INSERT INTO ai_response_cache(cache_key,response,expires_at) VALUES($1,$2,now()+($3::bigint * interval '1 millisecond')) ON CONFLICT(cache_key) DO UPDATE SET response=EXCLUDED.response,expires_at=EXCLUDED.expires_at,created_at=now()",
+              [cacheKey, JSON.stringify(parsed), ttl]
+            );
+          } catch { /* In-memory cache remains available. */ }
+        }
         return parsed;
       } catch (error) {
         failures.push(candidate + ": " + (error instanceof Error ? error.message : String(error)));
@@ -92,6 +114,5 @@ export async function askJSON<T>(system: string, user: string, model?: string): 
       }
     }
   }
-
   throw Error("Todos os modelos OpenRouter falharam. " + failures.slice(-6).join(" | "));
 }
