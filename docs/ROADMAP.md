@@ -27,7 +27,6 @@
 ## Ainda pendente para o nível de produto pretendido
 - [ ] Rigging cut-out completo: pivôs por osso, hierarquia, IK, deformação e animação independente de braços/pernas/rosto.
 - [x] Aplicar tracks x/y/rotação por personagem ao MP4 com sprites independentes e interpolação linear/ease-in-out; os tracks movem/rotacionam o personagem inteiro, não ossos individuais.
-- [ ] Rigging por ossos, pivôs, hierarquia, IK e deformação para animar membros independentemente.
 - [ ] Refinar lip-sync visual: os overlays atuais são uma integração inicial por visema e posição aproximada, não um sistema facial de estúdio.
 - [ ] Editor profissional: camadas selecionáveis, manipuladores, bones/IK, keyframe editor visual e preview sincronizado. O editor atual permite editar tracks/keyframes JSON; a timeline ainda não é um editor visual completo.
 - [x] Upload de música/SFX por cena, confirmação de direitos, metadados de licença, cue de início, duração e ganho por faixa; os arquivos enviados entram na mixagem do MP4 junto com voz e trilha procedural.
