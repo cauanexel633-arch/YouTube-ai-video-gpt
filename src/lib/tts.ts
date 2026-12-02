@@ -1,0 +1,4 @@
+import {spawn} from "node:child_process";
+import {promises as fs} from "node:fs";
+import path from "node:path";
+export async function synthesizePtBr(text:string,outFile:string,voice?:string){const bin=process.env.PIPER_BIN??"piper";const model=voice??process.env.PIPER_VOICE_MODEL;if(!model)throw Error("PIPER_VOICE_MODEL não configurado; configure um modelo Piper pt-BR licenciado");await fs.mkdir(path.dirname(outFile),{recursive:true});await new Promise<void>((resolve,reject)=>{const p=spawn(bin,["--model",model,"--output_file",outFile],{stdio:["pipe","ignore","pipe"]});let err="";p.stderr.on("data",d=>err+=d.toString());p.on("error",reject);p.on("close",code=>code===0?resolve():reject(Error("Piper falhou ("+code+"): "+err.slice(-1200))));p.stdin.end(text)});const stat=await fs.stat(outFile);if(!stat.size)throw Error("Piper produziu áudio vazio");return outFile}
