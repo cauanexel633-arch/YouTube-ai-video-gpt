@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "worker": "tsx worker/src/index.ts",
-    "mcp": "tsx mcp/src/index.ts"
+    "mcp": "tsx mcp/src/index.ts",
+    "mcp:token": "tsx scripts/create-mcp-token.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
