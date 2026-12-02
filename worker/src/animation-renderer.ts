@@ -6,7 +6,7 @@ function expression(track:Track|undefined,fallback:number){
  const keys=(track?.keyframes??[]).filter(k=>Number.isFinite(k.time)&&Number.isFinite(k.value)).slice().sort((a,b)=>a.time-b.time);
  if(!keys.length)return String(fallback);
  let expr=String(keys[keys.length-1].value);
- for(let i=keys.length-2;i>=0;i--){const a=keys[i],b=keys[i+1],span=Math.max(0.001,b.time-a.time);const segment=String(a.value)+"+("+String(b.value-a.value)+")*(t-"+String(a.time)+")/"+String(span);expr="if(lt(t\\,"+String(b.time)+")\\,"+segment+"\\,"+expr+")";}
+ for(let i=keys.length-2;i>=0;i--){const a=keys[i],b=keys[i+1],span=Math.max(0.001,b.time-a.time);const raw="(t-"+String(a.time)+")/"+String(span);const progress=a.interpolation==="ease_in_out"?"("+raw+")*("+raw+")*(3-2*("+raw+"))":raw;const segment=String(a.value)+"+("+String(b.value-a.value)+")*"+progress;expr="if(lt(t\\,"+String(b.time)+")\\,"+segment+"\\,"+expr+")";}
  return "if(lt(t\\,"+String(keys[0].time)+")\\,"+String(keys[0].value)+"\\,"+expr+")";
 }
 function trackFor(tracks:Track[],target:string,property:string){return tracks.find(track=>track.target===target&&track.property===property)}
