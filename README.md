@@ -7,16 +7,16 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 - Neon PostgreSQL: produções, agentes, skills, personagens, versões, cenas, timelines, assets, aprovações e filas.
 - OpenRouter: agentes de texto com saída JSON validada.
 - Worker multiagente: pesquisa preliminar, Bíblia/roteiro, direção de arte, design de personagens, cenografia e auditoria.
-- Piper: síntese local de fala em pt-BR a partir de modelo configurado.
+- Piper: síntese local de fala em pt-BR a partir de modelo configurado; Rhubarb opcional para alinhamento de visemas.
 - Godot 4: projeto-base headless para pipeline de cenas.
-- Sharp + FFmpeg: composição vetorial 2D, movimento de câmera, áudio e codificação MP4.
+- ComfyUI opcional + Sharp + FFmpeg: fundos ilustrados, composição vetorial 2D, movimento de câmera, áudio e codificação MP4.
 - S3 compatível/Cloudflare R2: arquivos e URLs assinadas.
 - MCP Streamable HTTP: solicitações remotas autenticadas por tokens com escopos.
 
 ## Instalação
 1. Copie `.env.example` para `.env.local` e configure os segredos.
 2. Execute `npm install`.
-3. Aplique na ordem `db/migrations/0001_init.sql`, `0002_production_pipeline.sql`, `0003_render_queue.sql` no Neon.
+3. Aplique na ordem `db/migrations/0001_init.sql`, `0002_production_pipeline.sql`, `0003_render_queue.sql` e `0004_skill_history.sql` no Neon.
 4. Execute `npm run dev` para o dashboard.
 5. Em outro processo execute `npm run worker` para o pipeline multiagente.
 6. Em um worker de renderização com FFmpeg, Piper e acesso S3 execute `npm run render-worker`.
