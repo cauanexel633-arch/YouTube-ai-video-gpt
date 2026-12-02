@@ -1,0 +1,3 @@
+import{spawn}from"node:child_process";
+export type MouthCue={start:number;end:number;value:string};
+export async function alignVisemes(audioPath:string){const bin=process.env.RHUBARB_BIN??"rhubarb";let output="";await new Promise<void>((resolve,reject)=>{const p=spawn(bin,["-f","json",audioPath],{stdio:["ignore","pipe","pipe"]});let err="";p.stdout.on("data",d=>output+=d.toString());p.stderr.on("data",d=>err+=d.toString());p.on("error",reject);p.on("close",code=>code===0?resolve():reject(Error("Rhubarb lip-sync falhou ("+code+"): "+err.slice(-1000))))});const parsed=JSON.parse(output);return(parsed.mouthCues??[]) as MouthCue[]}
