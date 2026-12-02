@@ -25,11 +25,11 @@
 - [ ] Rigging cut-out completo: pivôs por osso, hierarquia, IK, deformação e animação independente de braços/pernas/rosto.
 - [x] Aplicar tracks x/y/rotação por personagem ao MP4 com sprites independentes e interpolação linear/ease-in-out; os tracks movem/rotacionam o personagem inteiro, não ossos individuais.\n- [ ] Rigging por ossos, pivôs, hierarquia, IK e deformação para animar membros independentemente.
 - [ ] Refinar lip-sync visual: os overlays atuais são uma integração inicial por visema e posição aproximada, não um sistema facial de estúdio.
-- [ ] Editor profissional: camadas selecionáveis, manipuladores, bones/IK, keyframe editor visual, áudio por faixa e preview sincronizado.
-- [ ] Biblioteca/upload de música e SFX externos com validação de licença, edição de cue points, gain por faixa e mixagem multifaixa. O mixer atual usa música/FX gerados proceduralmente.
+- [ ] Editor profissional: camadas selecionáveis, manipuladores, bones/IK, keyframe editor visual e preview sincronizado. O editor atual permite editar tracks/keyframes JSON; a timeline ainda não é um editor visual completo.
+- [x] Upload de música/SFX por cena, confirmação de direitos, metadados de licença, cue de início, duração e ganho por faixa; os arquivos enviados entram na mixagem do MP4 junto com voz e trilha procedural.
 - [ ] Consolidar o renderer Sharp/FFmpeg ou implementar o renderer Godot por cena; o projeto Godot atual ainda é scaffold, não o caminho de renderização ativo.
 - [ ] Cache persistente e rate limiting global entre processos; o cache de IA atual é em memória por processo.
-- [ ] Tela de configuração/diagnóstico dos provedores e gestão completa de assets.
+- [x] Tela de configuração de provedores e inventário de assets com URLs assinadas.\n- [ ] Gestão avançada de assets: substituir/remover arquivos, previews de áudio e validação automática de licenças.
 - [ ] Isolamento por usuário para biblioteca de personagens e recursos compartilhados, além do isolamento já aplicado às produções.
 - [ ] Revisar e proteger operações administrativas de MCP e gestão de skills para implantação pública.
 
