@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { db } from "./db";
 
 const COOKIE = "yaiv_session";
@@ -48,8 +48,7 @@ export function verifyPassword(password: string, stored: string) {
   return actual.length === expected.length && timingSafeEqual(actual,expected);
 }
 export async function issueSession(userId: string) {
-  const raw = randomBytes(32).toString("base64url");
-  const sid = randomBytes(16).toString("hex");
+  const sid = randomUUID();
   const exp = Date.now() + 7*24*60*60*1000;
   const encoded = Buffer.from(JSON.stringify({sub:userId,sid,exp} satisfies Payload)).toString("base64url");
   const token = encoded + "." + sign(encoded);
