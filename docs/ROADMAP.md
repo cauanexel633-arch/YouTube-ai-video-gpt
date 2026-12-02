@@ -19,7 +19,7 @@
 - [x] Aprovação humana obrigatória após auditoria.
 - [x] MCP Streamable HTTP com tokens HMAC, permissões, expiração, quota e revogação.
 - [x] Cadastro/login/logout, senha com scrypt, sessão HMAC em cookie HttpOnly e expiração/revogação no banco.
-- [x] Isolamento por usuário nas rotas de produções e proteção das páginas/API do estúdio por sessão.
+- [x] Isolamento por usuário nas rotas de produções e proteção das páginas/API do estúdio por sessão.\n- [x] Papéis admin/user; primeiro cadastro recebe admin e alterações de provedores/skills são restritas ao admin.\n- [x] Página de configuração OpenRouter e aplicação de modelo/fallback/timeout/retries/cache/RPM pelo worker.\n- [x] Biblioteca de assets com listagem e URLs assinadas por produção/usuário.
 
 ## Ainda pendente para o nível de produto pretendido
 - [ ] Rigging cut-out completo: pivôs por osso, hierarquia, IK, deformação e animação independente de braços/pernas/rosto.
