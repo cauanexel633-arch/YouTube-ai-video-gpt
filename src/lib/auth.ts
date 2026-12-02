@@ -3,7 +3,7 @@ import { db } from "./db";
 
 const COOKIE = "yaiv_session";
 type Payload = { sub: string; sid: string; exp: number };
-export type AuthUser = { id: string; email: string; display_name: string | null };
+export type AuthUser = { id: string; email: string; display_name: string | null; role: string };
 
 function secret() {
   const value = process.env.AUTH_SECRET;
@@ -31,7 +31,7 @@ export async function requireUser(req: Request): Promise<AuthUser | null> {
   const parsed = parseCookie(req);
   if (!parsed) return null;
   const q = await db().query(
-    "SELECT u.id,u.email,u.display_name FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.id=$1 AND s.user_id=$2 AND s.token_hash=$3 AND s.revoked_at IS NULL AND s.expires_at>now()",
+    "SELECT u.id,u.email,u.display_name,u.role FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.id=$1 AND s.user_id=$2 AND s.token_hash=$3 AND s.revoked_at IS NULL AND s.expires_at>now()",
     [parsed.payload.sid, parsed.payload.sub, tokenHash(parsed.token)]
   );
   return q.rowCount ? q.rows[0] as AuthUser : null;
@@ -65,3 +65,5 @@ export function sessionCookie(token: string, maxAge = 604800) {
 export function clearSessionCookie() {
   return COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (process.env.NODE_ENV === "production" ? "; Secure" : "");
 }
+
+export async function requireAdmin(req:Request):Promise<AuthUser|null>{const user=await requireUser(req);return user?.role==="admin"?user:null}
