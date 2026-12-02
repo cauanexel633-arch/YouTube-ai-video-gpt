@@ -16,7 +16,7 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 ## Instalação
 1. Copie `.env.example` para `.env.local` e configure os segredos.
 2. Execute `npm install`.
-3. Aplique na ordem `db/migrations/0001_init.sql`, `0002_production_pipeline.sql`, `0003_render_queue.sql` e `0004_skill_history.sql` e `0005_audio_production_skills.sql` e `0006_mcp_usage_limits.sql\n7. `db/migrations/0007_auth_and_audio_mix.sql`` no Neon.
+3. Aplique no Neon, nesta ordem, todas as migrações `db/migrations/0001_init.sql` até `db/migrations/0007_auth_and_audio_mix.sql`.
 4. Execute `npm run dev` para o dashboard.
 5. Em outro processo execute `npm run worker` para o pipeline multiagente.
 6. Em um worker de renderização com FFmpeg, Piper e acesso S3 execute `npm run render-worker`.
