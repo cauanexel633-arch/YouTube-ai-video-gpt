@@ -23,8 +23,8 @@ export async function POST(req:Request){
   if(sourceType==="licensed"&&!licenseName.trim())return NextResponse.json({error:"Informe o nome da licença ou titular"},{status:400});
   if(!Number.isFinite(startSeconds)||startSeconds<0||!Number.isFinite(gainDb)||gainDb< -24||gainDb>6)return NextResponse.json({error:"Cue ou ganho fora dos limites"},{status:400});
   if(file.size<=0||file.size>MAX_BYTES||!allowed.has(file.type))return NextResponse.json({error:"Formato não suportado ou arquivo maior que 25 MB"},{status:400});
-  const owner=await db().query("SELECT id FROM productions WHERE id=$1 AND owner_id=$2",[productionId,user.id]);
-  if(!owner.rowCount)return NextResponse.json({error:"Produção não encontrada"},{status:404});
+  const owner=await db().query("SELECT p.id FROM productions p JOIN approvals a ON a.production_id=p.id AND a.stage='pre-production' AND a.status='pending' WHERE p.id=$1 AND p.owner_id=$2 AND p.status='quality_review'",[productionId,user.id]);
+  if(!owner.rowCount)return NextResponse.json({error:"Produção não encontrada ou não está aguardando aprovação; adicione áudio antes de aprovar."},{status:409});
   const scene=await db().query("SELECT id FROM scenes WHERE production_id=$1 AND scene_number=$2",[productionId,sceneNumber]);
   if(!scene.rowCount)return NextResponse.json({error:"Cena não encontrada"},{status:404});
   const extension=file.name.split(".").pop()?.replace(/[^a-z0-9]/gi,"").toLowerCase()||"audio";
