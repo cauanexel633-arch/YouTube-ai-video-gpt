@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { putObject } from "@/lib/storage";
+export const runtime="nodejs";
+const MAX_BYTES=25*1024*1024;
+const allowed=new Set(["audio/mpeg","audio/wav","audio/x-wav","audio/ogg","audio/mp4","audio/aac"]);
+export async function POST(req:Request){
+ const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
+ try{
+  const form=await req.formData();
+  const file=form.get("file"),productionId=String(form.get("production_id")??""),sceneNumber=Number(form.get("scene_number"));
+  const kind=String(form.get("kind")??"music"),sourceType=String(form.get("source_type")??"");
+  const licenseName=String(form.get("license_name")??""),licenseUrl=String(form.get("license_url")??"");
+  const rightsConfirmed=String(form.get("rights_confirmed")??"")==="true";
+  const startSeconds=Number(form.get("start_seconds")??0),gainDb=Number(form.get("gain_db")??0);
+  if(!(file instanceof File))return NextResponse.json({error:"Selecione um arquivo de áudio"},{status:400});
+  if(!productionId)return NextResponse.json({error:"Produção obrigatória"},{status:400});
+  if(!Number.isInteger(sceneNumber)||sceneNumber<1)return NextResponse.json({error:"Informe o número da cena"},{status:400});
+  if(!["music","sfx"].includes(kind))return NextResponse.json({error:"Tipo deve ser music ou sfx"},{status:400});
+  if(!["original","licensed"].includes(sourceType)||!rightsConfirmed)return NextResponse.json({error:"Confirme que possui os direitos de uso do áudio"},{status:400});
+  if(sourceType==="licensed"&&!licenseName.trim())return NextResponse.json({error:"Informe o nome da licença ou titular"},{status:400});
+  if(!Number.isFinite(startSeconds)||startSeconds<0||!Number.isFinite(gainDb)||gainDb< -24||gainDb>6)return NextResponse.json({error:"Cue ou ganho fora dos limites"},{status:400});
+  if(file.size<=0||file.size>MAX_BYTES||!allowed.has(file.type))return NextResponse.json({error:"Formato não suportado ou arquivo maior que 25 MB"},{status:400});
+  const owner=await db().query("SELECT id FROM productions WHERE id=$1 AND owner_id=$2",[productionId,user.id]);
+  if(!owner.rowCount)return NextResponse.json({error:"Produção não encontrada"},{status:404});
+  const scene=await db().query("SELECT id FROM scenes WHERE production_id=$1 AND scene_number=$2",[productionId,sceneNumber]);
+  if(!scene.rowCount)return NextResponse.json({error:"Cena não encontrada"},{status:404});
+  const extension=file.name.split(".").pop()?.replace(/[^a-z0-9]/gi,"").toLowerCase()||"audio";
+  const key="productions/"+productionId+"/audio/uploads/"+randomUUID()+"."+extension;
+  const bytes=Buffer.from(await file.arrayBuffer());
+  await putObject(key,bytes,file.type);
+  const c=await db().connect();
+  try{
+   await c.query("BEGIN");
+   const asset=await c.query("INSERT INTO assets(production_id,kind,storage_key,content_type,size_bytes,metadata) VALUES($1,'audio_asset',$2,$3,$4,$5) RETURNING id",[productionId,key,file.type,bytes.length,JSON.stringify({file_name:file.name,source_type:sourceType,license_name:licenseName||"Original",license_url:licenseUrl||null})]);
+   const track=await c.query("INSERT INTO audio_tracks(production_id,scene_id,kind,language,storage_key,manifest,license_name,license_url,source_type,start_seconds,gain_db) VALUES($1,$2,$3,'pt-BR',$4,$5,$6,$7,$8,$9,$10) RETURNING id",[productionId,scene.rows[0].id,kind,key,JSON.stringify({file_name:file.name,content_type:file.type,size_bytes:bytes.length}),licenseName||"Original",licenseUrl||null,sourceType,startSeconds,gainDb]);
+   await c.query("COMMIT");
+   return NextResponse.json({asset_id:asset.rows[0].id,track_id:track.rows[0].id,storage_key:key},{status:201});
+  }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+ }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Falha ao enviar áudio"},{status:500})}
+}
