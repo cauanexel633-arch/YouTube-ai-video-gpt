@@ -55,7 +55,7 @@ export async function askJSON<T>(system:string,user:string,model?:string):Promis
   const settings=await loadProviderSettings();
   const cacheTtl=Number(settings.cache_ttl_ms??process.env.AI_CACHE_TTL_MS??300000);
   const cacheEnabled=process.env.AI_CACHE_ENABLED!=="false"&&cacheTtl>0;
-  const cacheKey=createHash("sha256").update(JSON.stringify([system,user,model])).digest("hex");
+  const cacheKey=createHash("sha256").update(JSON.stringify([system,user,model,settings.model,settings.fallback_models])).digest("hex");
   if(cacheEnabled){
     const cached=cacheGet<T>(cacheKey);
     if(cached!==undefined)return cached;
