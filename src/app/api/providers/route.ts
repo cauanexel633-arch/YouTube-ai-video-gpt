@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 export const runtime="nodejs";
 const schema=z.object({
   model:z.string().min(1).max(160),
@@ -12,7 +12,7 @@ const schema=z.object({
   cache_ttl_ms:z.number().int().min(0).max(86400000)
 });
 export async function GET(req:Request){
-  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
+  const user=await requireAdmin(req);if(!user)return NextResponse.json({error:"Acesso administrativo necessário"},{status:403});
   try{const q=await db().query("SELECT config,enabled FROM provider_configs WHERE provider='openrouter' AND capability='chat' LIMIT 1");
     return NextResponse.json({config:q.rows[0]?.config??{model:process.env.OPENROUTER_MODEL??"openrouter/free",fallback_models:(process.env.OPENROUTER_FALLBACK_MODELS??"openrouter/free").split(",").filter(Boolean),rpm:Number(process.env.OPENROUTER_RPM??30),timeout_ms:Number(process.env.AI_TIMEOUT_MS??90000),retries:Number(process.env.AI_RETRIES_PER_MODEL??1),cache_ttl_ms:Number(process.env.AI_CACHE_TTL_MS??300000)},enabled:q.rows[0]?.enabled??true});
   }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Database unavailable"},{status:503})}
