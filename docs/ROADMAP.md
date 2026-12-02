@@ -27,7 +27,7 @@
 - [ ] Refinar lip-sync visual: os overlays atuais são uma integração inicial por visema e posição aproximada, não um sistema facial de estúdio.
 - [ ] Editor profissional: camadas selecionáveis, manipuladores, bones/IK, keyframe editor visual e preview sincronizado. O editor atual permite editar tracks/keyframes JSON; a timeline ainda não é um editor visual completo.
 - [x] Upload de música/SFX por cena, confirmação de direitos, metadados de licença, cue de início, duração e ganho por faixa; os arquivos enviados entram na mixagem do MP4 junto com voz e trilha procedural.
-- [ ] Consolidar o renderer Sharp/FFmpeg ou implementar o renderer Godot por cena; o projeto Godot atual ainda é scaffold, não o caminho de renderização ativo.
+- [x] Decisão arquitetural: Sharp/FFmpeg é o renderer ativo consolidado para a primeira versão; Godot permanece scaffold experimental.
 - [ ] Cache persistente e rate limiting global entre processos; o cache de IA atual é em memória por processo.
 - [x] Tela de configuração de provedores e inventário de assets com URLs assinadas.\n- [ ] Gestão avançada de assets: substituir/remover arquivos, previews de áudio e validação automática de licenças.
 - [ ] Isolamento por usuário para biblioteca de personagens e recursos compartilhados, além do isolamento já aplicado às produções.
