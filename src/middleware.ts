@@ -52,6 +52,10 @@ export const config = {
     "/skills/:path*",
     "/api/jobs/:path*",
     "/api/characters/:path*",
-    "/api/skills/:path*",\n    "/api/providers/:path*",\n    "/api/assets/:path*",\n    "/assets/:path*",\n    "/settings/:path*"
+    "/api/skills/:path*",
+    "/api/providers/:path*",
+    "/api/assets/:path*",
+    "/assets/:path*",
+    "/settings/:path*"
   ]
 };
