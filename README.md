@@ -8,7 +8,7 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 - OpenRouter: agentes de texto com saída JSON validada.
 - Worker multiagente: pesquisa preliminar, Bíblia/roteiro, direção de arte, design de personagens, cenografia e auditoria.
 - Piper: síntese local de fala em pt-BR a partir de modelo configurado; Rhubarb opcional para alinhamento de visemas.
-- Godot 4: projeto-base headless para pipeline de cenas.
+- Godot 4: scaffold experimental; o renderer ativo de produção é Sharp + FFmpeg.
 - ComfyUI opcional + Sharp + FFmpeg: fundos ilustrados, composição vetorial 2D, movimento de câmera, áudio e codificação MP4.
 - S3 compatível/Cloudflare R2: arquivos e URLs assinadas.
 - MCP Streamable HTTP: solicitações remotas autenticadas por tokens com escopos.
@@ -33,7 +33,7 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 A produção passa por revisão humana obrigatória. Configure `APPROVAL_SECRET` e envie `POST /api/jobs/{id}/approve` com `Authorization: Bearer <segredo>`. O render worker então processa a fila. O dashboard e MCP só retornam URLs assinadas quando o MP4 existe no storage e o registro final foi persistido.
 
 ## Estado honesto do renderizador
-A versão atual produz um **animatic 2D funcional**: composição vetorial original simplificada, elenco por cena em sprites independentes, movimento de câmera, keyframes de posição/rotação por personagem, overlays iniciais de lip-sync, diálogos via Piper e mixagem procedural de áudio e mixagem de música/SFX enviados por cena com metadados de licença. Já inclui mixagem de música procedural e overlays iniciais de boca por visema. Ainda não equivale a animação de estúdio: faltam rigging com bones/IK e deformação de membros, keyframes por osso e editor profissional com timeline visual completa. O lip-sync atual é aproximado e não deve ser confundido com animação facial avançada.
+A versão atual produz um **animatic 2D funcional**: composição vetorial simplificada, sprites independentes por personagem, keyframes de posição/rotação, overlays iniciais de lip-sync, diálogos Piper e mixagem procedural ou por cena de música/SFX com metadados de licença. Ainda não equivale a animação de estúdio: faltam rigging com bones/IK e deformação de membros, keyframes por osso e editor profissional com timeline visual completa. O lip-sync atual é aproximado e não deve ser confundido com animação facial avançada.
 
 ## Operação
 A Vercel não executa renderização longa. Use processos/containers independentes para os dois workers. Configure CPU, memória, FFmpeg, Piper e modelo pt-BR adequados. Não coloque chaves no frontend. Faça backup do Neon antes de aplicar migrations em produção.
