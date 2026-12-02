@@ -12,5 +12,5 @@ export function buildLipSyncFilter(baseFilter: string, cues: SpeakerCue[], speak
     const end = Math.max(Number(cue.end)||0, Number(cue.start)+0.03).toFixed(3);
     return ["drawbox=x="+x+":y=648:w="+w+":h="+h+":color=black@0.96:t=fill:enable='between(t\\,"+start+"\\,"+end+")'"];
   });
-  return baseFilter.replace(",format=yuv420p", (overlays.length ? ","+overlays.join(",") : "")+",format=yuv420p");
+  const marker="format=yuv420p";const position=baseFilter.indexOf(marker);if(position<0)return baseFilter;return baseFilter.slice(0,position)+(overlays.length?overlays.join(",")+",":"")+baseFilter.slice(position);
 }
