@@ -1,0 +1,1 @@
+import{Pool}from"pg";let p:Pool|undefined;export function db(){if(!process.env.DATABASE_URL)throw Error("DATABASE_URL não configurada");return p??(p=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL.includes("localhost")?undefined:{rejectUnauthorized:false},max:5}))}

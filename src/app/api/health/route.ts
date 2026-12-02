@@ -1,0 +1,1 @@
+import{NextResponse}from"next/server";export const runtime="nodejs";export async function GET(){return NextResponse.json({ok:true,service:"youtube-ai-video-gpt",database_configured:!!process.env.DATABASE_URL,ai_configured:!!process.env.OPENROUTER_API_KEY})}
