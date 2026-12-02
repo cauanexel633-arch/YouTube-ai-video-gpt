@@ -22,7 +22,13 @@ Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordena
 6. Em um worker de renderização com FFmpeg, Piper e acesso S3 execute `npm run render-worker`.
 7. Para MCP remoto execute `npm run mcp`; crie um token com `npm run mcp:token -- "Nome" "create_episode,get_job_status,get_episode_result,list_characters,get_character,list_skills,cancel_job" 30`.
 
-## Recursos do dashboard\n- `/login`: cadastro e autenticação.\n- `/settings/providers`: modelos, fallback, timeout, retries, cache e limite RPM (administrador).\n- `/assets`: biblioteca de arquivos gerados.\n- `/assets/audio`: upload de música/SFX por cena, com confirmação de direitos e metadados de licença.\n\n## Scripts
+## Recursos do dashboard
+- `/login`: cadastro e autenticação.
+- `/settings/providers`: modelos, fallback, timeout, retries, cache e limite RPM (administrador).
+- `/assets`: biblioteca de arquivos gerados.
+- `/assets/audio`: upload de música/SFX por cena, com confirmação de direitos e metadados de licença.
+
+## Scripts
 - `dev`, `build`, `start`, `typecheck`
 - `worker`: pré-produção multiagente
 - `render-worker`: renderização MP4 após aprovação humana
