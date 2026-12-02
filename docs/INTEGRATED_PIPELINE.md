@@ -6,6 +6,8 @@
 - **Worker Node**: orquestra agentes, gera manifestos, chama ferramentas locais e persiste assets.
 - **OpenRouter**: geração de texto estruturado. Não é tratado como provedor de imagem, voz ou vídeo.
 - **Piper**: TTS local; configure modelo pt-BR e verifique licença/atribuição do modelo.
+- **ComfyUI**: geração opcional de fundos via workflow API local.
+- **Rhubarb**: alinhamento opcional de áudio para mouth cues/visemas.
 - **Godot 4**: projeto headless para renderização de cenas e exportação de frames.
 - **FFmpeg**: composição, áudio, codificação MP4 e thumbnails.
 - **S3/R2**: armazenamento de objetos e URLs assinadas.
