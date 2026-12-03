@@ -76,8 +76,23 @@ export async function planEpisode(input: EpisodeRequest, research?: unknown): Pr
   const plan = parsed.data;
   const nums = plan.scenes.map((scene) => scene.number);
   if (new Set(nums).size !== nums.length) throw Error("Plano inválido: números de cena duplicados");
-  const actual = plan.scenes.reduce((sum, scene) => sum + scene.duration_seconds, 0);
   const expected = input.duration_minutes * 60;
-  if (Math.abs(actual - expected) > expected * .05) throw Error("Duração das cenas (" + actual + "s) diverge mais de 5% do pedido (" + expected + "s)");
+  const actual = plan.scenes.reduce((sum, scene) => sum + scene.duration_seconds, 0);
+  if (plan.scenes.length === 0) throw Error("Plano inválido: o Diretor não retornou cenas");
+  if (Math.abs(actual - expected) > expected * .05) {
+    // Corrige a distribuição temporal mantendo proporções e duração positiva por cena.
+    const scaled = plan.scenes.map((scene) => ({ ...scene, duration_seconds: Math.max(1, Math.round(scene.duration_seconds * expected / actual)) }));
+    let delta = expected - scaled.reduce((sum, scene) => sum + scene.duration_seconds, 0);
+    const adjustable = [...scaled].sort((a, b) => b.duration_seconds - a.duration_seconds);
+    let cursor = 0;
+    while (delta !== 0 && cursor < adjustable.length * 3) {
+      const target = adjustable[cursor % adjustable.length];
+      if (delta > 0) { target.duration_seconds += 1; delta -= 1; }
+      else if (target.duration_seconds > 1) { target.duration_seconds -= 1; delta += 1; }
+      cursor += 1;
+    }
+    if (delta !== 0) throw Error("Não foi possível ajustar a duração total do roteiro");
+    plan.scenes = scaled;
+  }
   return plan;
 }
