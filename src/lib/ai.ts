@@ -90,7 +90,7 @@ export async function askJSON<T>(system:string,user:string,model?:string):Promis
           const detail=(await response.text()).slice(0,1200);
           if(response.status===429 && detail.includes("free-models-per-day")){
             const resetHeader=response.headers.get("x-ratelimit-reset");
-            const resetInBody=detail.match(/X-RateLimit-Reset[^0-9]*(\\d{13})/i)?.[1];
+            const resetInBody=detail.match(/X-RateLimit-Reset[^0-9]*(\d{13})/i)?.[1];
             const resetAt=Number(resetHeader??resetInBody)||Date.now()+60*60*1000;
             throw new Error("OPENROUTER_DAILY_LIMIT_UNTIL="+resetAt+"; "+detail.slice(0,350));
           }
