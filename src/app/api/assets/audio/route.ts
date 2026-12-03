@@ -18,7 +18,8 @@ export async function PATCH(req:Request){
   return NextResponse.json({track:updated.rows[0]});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Falha ao editar faixa"},{status:503})}
 }
-\nexport async function POST(req:Request){
+
+export async function POST(req:Request){
  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
  let uploadedKey:string|undefined;
  try{
