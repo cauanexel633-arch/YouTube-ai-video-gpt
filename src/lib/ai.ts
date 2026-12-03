@@ -115,6 +115,7 @@ export async function askJSON<T>(system:string,user:string,model?:string):Promis
         return parsed;
       }catch(error){
         const message=error instanceof Error?error.message:String(error);
+        if(message.includes("OPENROUTER_DAILY_LIMIT_UNTIL="))throw error;
         failures.push(candidate+": "+message);
         if(attempt<retries)await wait(1000*(2**attempt)+Math.floor(Math.random()*400));
       }
