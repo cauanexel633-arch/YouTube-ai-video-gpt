@@ -76,7 +76,7 @@ const artSchema = z.preprocess((raw) => {
   };
 }, z.object({ visual_style: z.string(), palette: z.array(z.string()), composition_rules: z.array(z.string()), character_style_guides: z.record(z.string()), location_style_guides: z.record(z.string()) }));
 const characterSchema = z.preprocess((raw) => {
-  const value = asRecord(raw);
+  const value = Array.isArray(raw) ? { characters: raw } : asRecord(raw);
   return { characters: asArray(value.characters).map((item, index) => {
     const character = asRecord(item);
     const name = asText(character.name, `Personagem ${index + 1}`);
@@ -92,7 +92,7 @@ const characterSchema = z.preprocess((raw) => {
   }) };
 }, z.object({ characters: z.array(z.object({ name: z.string(), silhouette: z.string(), palette: z.array(z.string()), proportions: z.string(), expressions: z.array(z.string()), articulated_parts: z.array(z.string()), bones: z.array(z.object({ name: z.string(), parent: z.string().nullable(), pivot: z.object({ x: z.number(), y: z.number() }) })), mouth_visemes: z.array(z.string()), voice_profile: z.string() })) }));
 const sceneSchema = z.preprocess((raw) => {
-  const value = asRecord(raw);
+  const value = Array.isArray(raw) ? { scenes: raw } : asRecord(raw);
   return { scenes: asArray(value.scenes).map((item, index) => {
     const scene = asRecord(item);
     return {
