@@ -26,13 +26,14 @@ Estúdio modular para produzir desenhos infantis 2D originais. O dashboard/API c
 - `/login`: cadastro e autenticação; a primeira conta recebe papel de administrador.
 - `/settings/providers`: modelos, fallback, timeout, retries, cache e limite RPM (administrador).
 - `/characters`: biblioteca privada, edição e versionamento de personagens.
+- `/skills`: criação, edição, ativação e revisão de instruções dos agentes (administrador).
 - `/editor/{productionId}`: canvas interativo, camadas, keyframes, bones, IK, áudio e preview.
 - `/assets`: biblioteca com previews, substituição de áudio e remoção de arquivos.
 - `/assets/audio`: upload de música/SFX por cena, com declaração de direitos e metadados de licença.
 - `/mcp`: gestão administrativa de tokens de acesso.
 
 ## Produção e aprovação
-O proprietário autenticado da produção faz a aprovação humana depois da auditoria automática. A aprovação cria uma tarefa na fila de renderização. O render worker só processa produções aprovadas. O dashboard e o MCP só retornam URLs assinadas para arquivos existentes e não removidos.
+O proprietário autenticado da produção pode aprovar ou rejeitar a revisão depois da auditoria automática; o revisor e as notas são registrados. A aprovação cria uma tarefa na fila de renderização. O render worker só processa produções aprovadas. O dashboard e o MCP só retornam URLs assinadas para arquivos existentes e não removidos.
 
 ## Estado honesto do renderer
 O renderer agora cria personagens cut-out vetoriais com hierarquia de torso, cabeça, braços, antebraços, coxas e pernas; aceita keyframes por osso, IK de duas articulações para as mãos e tracks faciais para piscar, olhar, sobrancelhas e abertura da boca. A animação de ossos é rasterizada em sequência de poses e codificada pelo FFmpeg; poses sem movimento ósseo são rasterizadas uma única vez para economizar recursos. O lip-sync gera overlays transparentes por visema a partir dos cues do Rhubarb. O editor permite selecionar camadas, arrastar personagens, adicionar keyframes de ossos/IK e visualizar faixas de áudio com prévia sincronizada.
