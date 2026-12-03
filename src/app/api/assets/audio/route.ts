@@ -40,8 +40,9 @@ export async function POST(req:Request){
   if(file.size<=0||file.size>MAX_BYTES||!allowed.has(file.type))return NextResponse.json({error:"Formato não suportado ou arquivo maior que 25 MB"},{status:400});
   const owner=await db().query("SELECT p.id FROM productions p JOIN approvals a ON a.production_id=p.id AND a.stage='pre-production' AND a.status='pending' WHERE p.id=$1 AND p.owner_id=$2 AND p.status='quality_review'",[productionId,user.id]);
   if(!owner.rowCount)return NextResponse.json({error:"Produção não encontrada ou não está aguardando aprovação; adicione áudio antes de aprovar."},{status:409});
-  const scene=await db().query("SELECT id FROM scenes WHERE production_id=$1 AND scene_number=$2",[productionId,sceneNumber]);
+  const scene=await db().query("SELECT id,COALESCE((manifest->>'duration_seconds')::numeric,0) scene_duration FROM scenes WHERE production_id=$1 AND scene_number=$2",[productionId,sceneNumber]);
   if(!scene.rowCount)return NextResponse.json({error:"Cena não encontrada"},{status:404});
+  if(Number(scene.rows[0].scene_duration)>0&&startSeconds>=Number(scene.rows[0].scene_duration))return NextResponse.json({error:"O início da faixa precisa estar dentro da duração da cena"},{status:400});
   const extension=file.name.split(".").pop()?.replace(/[^a-z0-9]/gi,"").toLowerCase()||"audio";
   const key="productions/"+productionId+"/audio/uploads/"+randomUUID()+"."+extension;uploadedKey=key;
   const bytes=Buffer.from(await file.arrayBuffer());
