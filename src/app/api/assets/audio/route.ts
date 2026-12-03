@@ -6,7 +6,19 @@ import { putObject,deleteObject } from "@/lib/storage";
 export const runtime="nodejs";
 const MAX_BYTES=25*1024*1024;
 const allowed=new Set(["audio/mpeg","audio/wav","audio/x-wav","audio/ogg","audio/mp4","audio/aac"]);
-export async function POST(req:Request){
+
+const trackEdit=z.object({track_id:z.string().uuid(),start_seconds:z.number().min(0).max(1800),duration_seconds:z.number().positive().max(1800).nullable().optional(),gain_db:z.number().min(-24).max(6)});
+export async function PATCH(req:Request){
+ const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
+ try{const p=trackEdit.safeParse(await req.json());if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});const x=p.data;
+  const q=await db().query("SELECT a.id,COALESCE((s.manifest->>'duration_seconds')::numeric,0) scene_duration FROM audio_tracks a JOIN productions pr ON pr.id=a.production_id JOIN approvals ap ON ap.production_id=pr.id AND ap.stage='pre-production' AND ap.status='pending' JOIN scenes s ON s.id=a.scene_id WHERE a.id=$1 AND a.kind IN ('music','sfx') AND pr.owner_id=$2 AND pr.status='quality_review'",[x.track_id,user.id]);
+  if(!q.rowCount)return NextResponse.json({error:"Faixa não encontrada ou produção já aprovada"},{status:404});
+  const sceneDuration=Number(q.rows[0].scene_duration);if(sceneDuration>0&&(x.start_seconds>=sceneDuration||(x.duration_seconds!==undefined&&x.duration_seconds!==null&&x.start_seconds+x.duration_seconds>sceneDuration)))return NextResponse.json({error:"Cue e duração devem caber dentro da cena"},{status:400});
+  const updated=await db().query("UPDATE audio_tracks SET start_seconds=$2,duration_seconds=$3,gain_db=$4 WHERE id=$1 RETURNING id,start_seconds,duration_seconds,gain_db",[x.track_id,x.start_seconds,x.duration_seconds??null,x.gain_db]);
+  return NextResponse.json({track:updated.rows[0]});
+ }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Falha ao editar faixa"},{status:503})}
+}
+\nexport async function POST(req:Request){
  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
  let uploadedKey:string|undefined;
  try{
