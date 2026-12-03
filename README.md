@@ -5,7 +5,7 @@ Estúdio modular para produzir desenhos infantis 2D originais. O dashboard/API c
 ## Arquitetura
 - Next.js + TypeScript: dashboard, API, autenticação, editor visual, aprovação e links temporários.
 - Neon PostgreSQL: produções, agentes, skills e revisões, personagens privados e versões, cenas, timelines, assets, áudio, aprovações e filas.
-- OpenRouter: agentes de texto com fallback, cache persistente e rate limit compartilhado.
+- NVIDIA NIM (Nemotron 3.5 Lightning 30B-A3B): provedor primário para agentes de texto via API OpenAI-compatible; OpenRouter permanece como fallback automático. Ambos usam cache persistente e rate limit compartilhado por provedor.
 - Worker multiagente: pesquisa preliminar, Bíblia/roteiro, direção de arte, design de personagens, cenografia e auditoria.
 - Piper: síntese local de fala pt-BR; Rhubarb opcional para alinhamento de visemas.
 - Sharp + FFmpeg: sprites cut-out articulados, keyframes de ossos, IK 2D, composição, áudio e MP4 H.264/AAC.
@@ -14,7 +14,7 @@ Estúdio modular para produzir desenhos infantis 2D originais. O dashboard/API c
 - MCP Streamable HTTP: tokens HMAC com escopos, quota e isolamento por proprietário.
 
 ## Instalação
-1. Copie `.env.example` para `.env.local` e configure `DATABASE_URL`, `AUTH_SECRET` (32+ caracteres), `OPENROUTER_API_KEY`, Piper, FFmpeg e S3/R2.
+1. Copie `.env.example` para `.env.local` e configure `DATABASE_URL`, `AUTH_SECRET` (32+ caracteres), `NVIDIA_API_KEY` (primário), `OPENROUTER_API_KEY` (fallback), Piper, FFmpeg e S3/R2. Gere a chave NVIDIA em https://build.nvidia.com/settings. O endpoint hospedado usa `https://integrate.api.nvidia.com/v1` e o modelo padrão `nvidia/nemotron-3.5-lightning-30b-a3b`; as chaves devem existir somente como variáveis secretas no ambiente do servidor/worker.
 2. Execute `npm install`.
 3. Aplique no Neon, nesta ordem, todas as migrações `db/migrations/0001_init.sql` até `db/migrations/0011_mcp_token_ownership.sql`.
 4. Execute `npm run dev` para o dashboard.
