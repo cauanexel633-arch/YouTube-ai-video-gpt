@@ -1,18 +1,21 @@
 # Arquitetura
 
-Next.js/Vercel oferece dashboard e APIs curtas. Neon armazena dados duráveis e filas. Workers independentes executam o pipeline fora da Vercel. OpenRouter é gateway apenas para agentes de texto; Piper executa TTS local; Sharp gera composição raster a partir de vetores; FFmpeg codifica vídeo/áudio; S3/R2 guarda os arquivos. MCP Streamable HTTP é uma interface remota autenticada.
+Next.js/Vercel oferece dashboard e APIs curtas. Neon armazena dados duráveis, sessões, produções, filas e metadados. Workers independentes executam planejamento e renderização fora da Vercel. OpenRouter é gateway para agentes de texto; Piper executa TTS local; Sharp rasteriza vetores e poses; FFmpeg compõe vídeo/áudio; S3/R2 guarda arquivos. MCP Streamable HTTP fornece uma interface remota autenticada e vinculada ao proprietário do token.
 
-## Pipeline conectado
-1. `create_episode` ou dashboard cria uma produção `queued`.
+## Pipeline
+1. Dashboard ou MCP cria produção com `owner_id`.
 2. Worker adquire lease com `FOR UPDATE SKIP LOCKED`.
-3. Agente Pesquisador prepara pontos a verificar; Diretor e Roteirista criam Bíblia e cenas.
-4. Diretor de Arte, Designer de Personagens, Cenógrafo e Auditor trabalham em paralelo.
-5. Worker persiste personagens, versões, localizações, cenas, timeline, execuções e relatório.
-6. Estado passa para `quality_review`; aprovação humana é obrigatória.
-7. Endpoint protegido cria tarefa em `render_tasks`.
-8. Render worker gera cenas 2D, voz Piper, segmentos FFmpeg e MP4.
-9. MP4 é enviado ao storage; metadados e asset são persistidos.
-10. API/MCP verificam o objeto e geram URLs assinadas temporárias.
+3. Pesquisador, Diretor e Roteirista criam Bíblia, roteiro e cenas.
+4. Direção de Arte, Designer de Personagens, Cenógrafo e Auditor trabalham em conjunto.
+5. Worker persiste personagens no escopo do proprietário, versões, localizações, cenas, timeline, execuções e relatório.
+6. Produção aguarda aprovação humana do proprietário autenticado.
+7. A aprovação cria uma tarefa em `render_tasks`.
+8. Render worker gera fundos, rigs cut-out, visemas, vozes, faixas de áudio e clipes.
+9. FFmpeg concatena e valida o MP4; S3/R2 recebe vídeo, thumbnail, cenas e áudio.
+10. Dashboard/MCP verificam o objeto e emitem URLs assinadas.
 
-## Limites e extensões
-O renderer atual é um animatic 2D com formas vetoriais e movimento de câmera, não um sistema completo de rigging. Godot 4 tem projeto-base headless, mas o caminho de composição atual usa Sharp/FFmpeg. A próxima integração visual adicionará skeletons, IK, keyframes, mouth visemes e edição de timeline. A etapa de pesquisa não finge navegação externa: fatos educativos permanecem sujeitos a checagem de fontes antes da aprovação.
+## Isolamento
+Produções, personagens e tokens MCP pertencem a uma conta. Rotas de personagens e produções validam o proprietário; tokens MCP só consultam/cancelam produções e personagens do seu proprietário. Gestão de provedores, skills e tokens é restrita a administradores.
+
+## Limites
+O rig atual usa segmentos rígidos cut-out com pivôs e IK de duas articulações, não deformação de malha. O editor oferece manipulação e timeline inicial, não uma suíte de composição com rotoscopia. Pesquisa educativa é preliminar e requer revisão de fontes. A declaração de licença de áudio é metadado fornecido pelo usuário, não verificação legal automática.
