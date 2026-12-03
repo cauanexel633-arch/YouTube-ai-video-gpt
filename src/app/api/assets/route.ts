@@ -42,7 +42,7 @@ export async function DELETE(req:Request){
   const q=await client.query("SELECT a.id,a.kind,a.storage_key,a.production_id,p.status FROM assets a JOIN productions p ON p.id=a.production_id WHERE a.id=$1 AND p.owner_id=$2 AND a.deleted_at IS NULL FOR UPDATE OF a",[id,user.id]);
   if(!q.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Asset não encontrado"},{status:404})}
   const asset=q.rows[0];
-  if(["scene_video","final_video"].includes(asset.kind)&&["rendering","render_queued"].includes(asset.status)){await client.query("ROLLBACK");return NextResponse.json({error:"Não é possível remover um vídeo durante a renderização"},{status:409})}
+  if(["rendering","render_queued"].includes(asset.status)){await client.query("ROLLBACK");return NextResponse.json({error:"Não é possível remover um vídeo durante a renderização"},{status:409})}
   await client.query("DELETE FROM audio_tracks WHERE production_id=$1 AND storage_key=$2",[asset.production_id,asset.storage_key]);
   await client.query("UPDATE assets SET deleted_at=now() WHERE id=$1",[id]);
   if(asset.kind==="final_video")await client.query("UPDATE productions SET result=result-'final_video',updated_at=now() WHERE id=$1",[asset.production_id]);
