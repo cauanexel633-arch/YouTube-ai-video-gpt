@@ -1,6 +1,6 @@
 # MCP remoto
 
-Servidor MCP Streamable HTTP em /mcp, executado como processo independente (npm run mcp). Configure DATABASE_URL, MCP_HOST, MCP_PORT e MCP_TOKEN_SECRET (mínimo 32 caracteres). Use TLS e rate limiting em produção.
+Servidor MCP Streamable HTTP em /api/mcp, dentro do app Next.js (funciona na Vercel, em modo stateless). Configure DATABASE_URL e MCP_TOKEN_SECRET (mínimo 32 caracteres). O endpoint é público, mas exige token Bearer válido. Use TLS e rate limiting em produção. O processo separado (npm run mcp, em /mcp) continua disponível, mas não é necessário na Vercel.
 
 ## Criar token
 Execute npm run mcp:token -- "Nome do cliente" "create_episode,get_job_status,get_episode_result,list_characters,get_character,list_skills,cancel_job" 30
@@ -14,4 +14,4 @@ O último argumento é a validade em dias (opcional). O segredo é gerado com 25
 - list_skills: skills habilitadas.
 - cancel_job: cancela produção ativa.
 
-Clientes enviam Authorization: Bearer TOKEN e conectam em https://SEU_HOST/mcp. As permissões são nomes exatos de ferramentas ou *.
+Clientes enviam Authorization: Bearer TOKEN e conectam em https://SEU_HOST/api/mcp. Respostas 401 indicam token inválido ou expirado; 403 indicam permissão negada ou limite de uso atingido. As permissões são nomes exatos de ferramentas ou *.
