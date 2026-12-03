@@ -11,7 +11,7 @@ Sharp rasteriza os fundos SVG/ComfyUI, os sprites articulados e os visemas. FFmp
 2. Gera background com ComfyUI quando configurado; usa SVG vetorial como fallback.
 3. Gera fala pt-BR com Piper, respeitando o mapa de voz por personagem.
 4. Executa Rhubarb por fala, desloca cues pela duração de cada diálogo e produz visemas temporizados.
-5. Constrói cada personagem como rig cut-out hierárquico: torso, cabeça, braços, antebraços, coxas e pernas. Tracks de rotação por osso animam pivôs; mãos aceitam IK de duas articulações.
+5. Constrói cada personagem como rig cut-out hierárquico: torso, cabeça, braços, antebraços, coxas e pernas. Tracks de rotação por osso animam pivôs; mãos aceitam IK de duas articulações; tracks faciais controlam piscar, olhar, sobrancelhas e abertura da boca.
 6. Quando há keyframes ósseos, rasteriza poses a até 12 FPS para reduzir custo; quando não há, gera um único sprite. FFmpeg compõe os sprites e mantém a saída em 30 FPS.
 7. Integra a forma de cada visema Rhubarb diretamente no sprite facial de cada frame da sequência articulada, respeitando o tempo de cada cue.
 8. Mistura diálogo, música procedural, efeitos e faixas de música/SFX enviadas por cena, respeitando início, duração e ganho.
