@@ -126,7 +126,7 @@ const producerSchema = z.preprocess((raw) => {
     production_stages: asArray(value.production_stages ?? value.stages).map((item, index) => { const stage = asRecord(item); return { stage: asText(stage.stage ?? stage.name ?? item, `Etapa ${index + 1}`), dependencies: asStrings(stage.dependencies), estimated_effort: asText(stage.estimated_effort ?? stage.duration ?? stage.effort, "A estimar") }; }),
     reusable_assets: asStrings(value.reusable_assets), risk_register: asStrings(value.risk_register ?? value.risks),
     cost_policy: asText(value.cost_policy, "Priorizar ferramentas gratuitas e assets reutilizáveis"),
-    render_profile: (() => { const p = asRecord(value.render_profile); return { width: Number(p.width) || 1920, height: Number(p.height) || 1080, fps: Number(p.fps) || 24 }; })()
+    render_profile: (() => { const p = asRecord(value.render_profile); return { width: Number(p.width) || 1920, height: Number(p.height) || 1080, fps: Number(p.fps) || 30 }; })()
   };
 }, z.object({ production_stages: z.array(z.object({ stage: z.string(), dependencies: z.array(z.string()), estimated_effort: z.string() })), reusable_assets: z.array(z.string()), risk_register: z.array(z.string()), cost_policy: z.string(), render_profile: z.object({ width: z.number(), height: z.number(), fps: z.number() }) }));
 const audioSchema = z.preprocess((raw) => {
@@ -144,7 +144,7 @@ export async function runResearcher(input: EpisodeRequest) {
   return askValidated(await withSkills(["Pesquisador"], "Você é pesquisador de conteúdo infantil. Use somente os trechos e URLs fornecidos como evidência. Não invente fontes. Separe fatos verificados de pontos que precisam de checagem adicional."), JSON.stringify({ input, sources }), model("RESEARCHER"), researchSchema, "Pesquisador");
 }
 export async function runWriter(input: EpisodeRequest, research: unknown) {
-  return askValidated(await withSkills(["Roteirista"], "Você é roteirista de animação infantil original em português brasileiro. Gere narrativa apropriada à idade e sem personagens protegidos."), JSON.stringify({ input, research }), model("WRITER"), writerSchema, "Roteirista");
+  return askValidated(await withSkills(["Roteirista"], "Você é roteirista de animação infantil original em português brasileiro, criando episódios curtos para um canal de vídeo viral. Regras obrigatórias: (1) O título do episódio é um gancho: uma frase curta e curiosa (até 6 palavras) que aparece na tela nos primeiros 3 segundos. (2) Cenas curtas, de 3 a 6 segundos, com ação clara e uma mudança visual a cada corte. (3) Falas curtas: uma ideia por fala, até 15 palavras, com emoção explícita. (4) Retenção: a cada cena acontece algo novo (descoberta, reviravolta, surpresa ou piada). (5) Feche com uma resolução satisfatória e um convite curto ao público. (6) Narrativa apropriada à idade, sem personagens protegidos, sem medo excessivo e sem conteúdo enganoso."), JSON.stringify({ input, research }), model("WRITER"), writerSchema, "Roteirista");
 }
 export async function runArtDirector(plan: EpisodePlan) {
   return askValidated(await withSkills(["Diretor de Arte"], "Você é diretor de arte 2D. Preserve consistência visual e originalidade."), JSON.stringify({ plan, expected_character_names: plan.characters.map((c) => c.name), expected_location_names: plan.locations.map((l) => l.name) }), model("ART"), artSchema, "Diretor de Arte");
