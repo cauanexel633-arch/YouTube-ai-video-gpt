@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { putObject } from "@/lib/storage";
+import { putObject,deleteObject } from "@/lib/storage";
 export const runtime="nodejs";
 const MAX_BYTES=25*1024*1024;
 const allowed=new Set(["audio/mpeg","audio/wav","audio/x-wav","audio/ogg","audio/mp4","audio/aac"]);
@@ -20,7 +20,7 @@ export async function POST(req:Request){
   if(!Number.isInteger(sceneNumber)||sceneNumber<1)return NextResponse.json({error:"Informe o número da cena"},{status:400});
   if(!["music","sfx"].includes(kind))return NextResponse.json({error:"Tipo deve ser music ou sfx"},{status:400});
   if(!["original","licensed"].includes(sourceType)||!rightsConfirmed)return NextResponse.json({error:"Confirme que possui os direitos de uso do áudio"},{status:400});
-  if(sourceType==="licensed"&&!licenseName.trim())return NextResponse.json({error:"Informe o nome da licença ou titular"},{status:400});
+  if(sourceType==="licensed"&&!licenseName.trim())return NextResponse.json({error:"Informe o nome da licença ou titular"},{status:400});\n  if(licenseUrl){try{const url=new URL(licenseUrl);if(url.protocol!=="https:")throw Error()}catch{return NextResponse.json({error:"A URL da licença deve ser HTTPS válida"},{status:400})}}
   if(!Number.isFinite(startSeconds)||startSeconds<0||!Number.isFinite(gainDb)||gainDb< -24||gainDb>6)return NextResponse.json({error:"Cue ou ganho fora dos limites"},{status:400});
   if(file.size<=0||file.size>MAX_BYTES||!allowed.has(file.type))return NextResponse.json({error:"Formato não suportado ou arquivo maior que 25 MB"},{status:400});
   const owner=await db().query("SELECT p.id FROM productions p JOIN approvals a ON a.production_id=p.id AND a.stage='pre-production' AND a.status='pending' WHERE p.id=$1 AND p.owner_id=$2 AND p.status='quality_review'",[productionId,user.id]);
@@ -39,5 +39,5 @@ export async function POST(req:Request){
    await c.query("COMMIT");
    return NextResponse.json({asset_id:asset.rows[0].id,track_id:track.rows[0].id,storage_key:key},{status:201});
   }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
- }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Falha ao enviar áudio"},{status:500})}
+ }catch(e){if(uploadedKey)await deleteObject(uploadedKey).catch(()=>{});return NextResponse.json({error:e instanceof Error?e.message:"Falha ao enviar áudio"},{status:500})}
 }
