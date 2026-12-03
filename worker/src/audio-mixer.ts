@@ -27,7 +27,7 @@ export async function mixSceneAudio(voicePath:string|null,durationSeconds:number
   const track=extraTracks[i];inputs.push("-i",track.path);
   const delay=Math.max(0,Math.round(track.startSeconds*1000));
   const trim=track.durationSeconds&&track.durationSeconds>0?Math.min(duration,track.durationSeconds):duration;
-  filters.push("["+index+":a]aresample=22050,adelay="+delay+"|"+delay+",volume="+track.gainDb+"dB,atrim=0:"+trim+",apad,atrim=0:"+duration+"[extra"+i+"]");
+  filters.push("["+index+":a]aresample=22050,asetpts=PTS-STARTPTS,atrim=0:"+trim+",volume="+track.gainDb+"dB,adelay="+delay+"|"+delay+",apad,atrim=0:"+duration+"[extra"+i+"]");
   labels.push("[extra"+i+"]");index++;
  }
  if(!labels.length){await run(["-y","-f","lavfi","-i","anullsrc=r=22050:cl=mono:d="+duration,"-t",String(duration),outputPath]);return outputPath}
