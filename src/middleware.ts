@@ -54,7 +54,7 @@ export const config = {
     "/api/characters/:path*",
     "/api/skills/:path*",
     "/api/providers/:path*",
-    "/api/assets/:path*",
+    "/api/assets/:path*",\n    "/api/mcp/tokens/:path*",
     "/assets/:path*",
     "/settings/:path*"
   ]
