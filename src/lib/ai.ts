@@ -87,8 +87,14 @@ export async function askJSON<T>(system:string,user:string,model?:string):Promis
           body:JSON.stringify({model:candidate,temperature:.7,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:user}]})
         });
         if(!response.ok){
-          const detail=(await response.text()).slice(0,350);
-          failures.push(candidate+" HTTP "+response.status+": "+detail);
+          const detail=(await response.text()).slice(0,1200);
+          if(response.status===429 && detail.includes("free-models-per-day")){
+            const resetHeader=response.headers.get("x-ratelimit-reset");
+            const resetInBody=detail.match(/X-RateLimit-Reset[^0-9]*(\\d{13})/i)?.[1];
+            const resetAt=Number(resetHeader??resetInBody)||Date.now()+60*60*1000;
+            throw new Error("OPENROUTER_DAILY_LIMIT_UNTIL="+resetAt+"; "+detail.slice(0,350));
+          }
+          failures.push(candidate+" HTTP "+response.status+": "+detail.slice(0,350));
           if([400,401,403].includes(response.status))break;
           if(attempt<retries&&([408,429,500,502,503,504].includes(response.status))){await wait(1000*(2**attempt));continue}
           break;
