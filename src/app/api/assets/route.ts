@@ -32,7 +32,8 @@ export async function POST(req:Request){
   return NextResponse.json({replaced:true,asset_id:assetId});
  }catch(e){if(uploadedKey)await deleteObject(uploadedKey).catch(()=>{});return NextResponse.json({error:e instanceof Error?e.message:"Falha ao substituir arquivo"},{status:503})}
 }
-\nexport async function DELETE(req:Request){
+
+export async function DELETE(req:Request){
  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
  const client=await db().connect();
  try{
