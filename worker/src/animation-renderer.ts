@@ -11,9 +11,9 @@ function expression(track:Track|undefined,fallback:number){
 }
 function trackFor(tracks:Track[],target:string,property:string){return tracks.find(track=>track.target===target&&track.property===property)}
 function run(bin:string,args:string[]){return new Promise<void>((resolve,reject)=>{const child=spawn(bin,args,{stdio:["ignore","ignore","pipe"]});let stderr="";child.stderr.on("data",chunk=>stderr+=chunk.toString());child.on("error",reject);child.on("close",code=>code===0?resolve():reject(new Error("FFmpeg animation render failed: "+stderr.slice(-1800))))})}
-export async function renderAnimatedScene(input:{ffmpeg:string;background:string;audio:string;spritePaths?:string[];spriteSequencePatterns?:string[];speakers:string[];tracks:Track[];cues:Cue[];mouthOverlays?:MouthOverlay[];duration:number;frames:number;width:number;height:number;fps:number;output:string}){
+export async function renderAnimatedScene(input:{ffmpeg:string;background:string;audio:string;spritePaths?:string[];spriteSequencePatterns?:string[];spriteSequenceFps?:number;speakers:string[];tracks:Track[];cues:Cue[];mouthOverlays?:MouthOverlay[];duration:number;frames:number;width:number;height:number;fps:number;output:string}){
  const args=["-y","-loop","1","-i",input.background,"-i",input.audio];
- input.speakers.forEach((_,index)=>{const sequence=input.spriteSequencePatterns?.[index];if(sequence)args.push("-framerate",String(input.fps),"-start_number","1","-i",sequence);else args.push("-loop","1","-i",input.spritePaths?.[index]??"")});
+ input.speakers.forEach((_,index)=>{const sequence=input.spriteSequencePatterns?.[index];if(sequence)args.push("-framerate",String(input.spriteSequenceFps??input.fps),"-start_number","1","-i",sequence);else args.push("-loop","1","-i",input.spritePaths?.[index]??"")});
  for(const mouth of input.mouthOverlays??[])args.push("-loop","1","-i",mouth.path);
  const graph=["[0:v]zoompan=z='min(zoom+0.0005,1.06)':d="+input.frames+":s="+input.width+"x"+input.height+":fps="+input.fps+"[bg]"];
  let previous="bg";
