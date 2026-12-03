@@ -102,7 +102,24 @@ const sceneSchema = z.preprocess((raw) => {
     };
   }) };
 }, z.object({ scenes: z.array(z.object({ number: z.number(), background_description: z.string(), props: z.array(z.string()), layers: z.array(z.string()), camera: z.string(), actions: z.array(z.object({ character: z.string(), action: z.string(), start_seconds: z.number(), duration_seconds: z.number() })), animation_tracks: z.array(z.object({ target: z.string(), property: z.string(), keyframes: z.array(z.object({ time: z.number(), value: z.number(), interpolation: z.enum(["linear", "ease_in_out"]) })) })) })) }));
-const qualitySchema = z.object({ passed: z.boolean(), issues: z.array(z.object({ severity: z.enum(["blocking", "warning"]), category: z.string(), description: z.string() })), human_approval_required: z.literal(true) });
+const qualitySchema = z.preprocess((raw) => {
+  const value = asRecord(raw);
+  const rawIssues = asArray(value.issues ?? value.findings ?? value.problems);
+  const issues = rawIssues.map((item) => {
+    const issue = asRecord(item);
+    const severity = asText(issue.severity ?? issue.level, "warning").toLowerCase();
+    return {
+      severity: severity === "blocking" || severity === "critical" || severity === "high" ? "blocking" as const : "warning" as const,
+      category: asText(issue.category ?? issue.area, "auditoria"),
+      description: asText(issue.description ?? issue.message ?? issue.issue ?? item, "Item sinalizado para revisão humana")
+    };
+  });
+  if (typeof value.passed !== "boolean" && typeof value.approved !== "boolean" && issues.length === 0) {
+    issues.push({ severity: "warning" as const, category: "auditoria-incompleta", description: "O agente não informou passed nem issues; aprovação humana obrigatória." });
+  }
+  const passed = typeof value.passed === "boolean" ? value.passed : typeof value.approved === "boolean" ? value.approved : false;
+  return { passed, issues, human_approval_required: true };
+}, z.object({ passed: z.boolean(), issues: z.array(z.object({ severity: z.enum(["blocking", "warning"]), category: z.string(), description: z.string() })), human_approval_required: z.literal(true) }));
 const producerSchema = z.preprocess((raw) => {
   const value = asRecord(raw);
   return {
