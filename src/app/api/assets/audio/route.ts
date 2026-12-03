@@ -50,6 +50,7 @@ export async function POST(req:Request){
   const c=await db().connect();
   try{
    await c.query("BEGIN");
+   const gate=await c.query("SELECT p.id FROM productions p JOIN approvals a ON a.production_id=p.id AND a.stage='pre-production' AND a.status='pending' WHERE p.id=$1 AND p.owner_id=$2 AND p.status='quality_review' FOR UPDATE OF p",[productionId,user.id]);if(!gate.rowCount)throw Error("A produção foi aprovada antes de concluir o upload");
    const asset=await c.query("INSERT INTO assets(production_id,kind,storage_key,content_type,size_bytes,metadata) VALUES($1,'audio_asset',$2,$3,$4,$5) RETURNING id",[productionId,key,file.type,bytes.length,JSON.stringify({file_name:file.name,source_type:sourceType,license_name:licenseName||"Original",license_url:licenseUrl||null})]);
    const track=await c.query("INSERT INTO audio_tracks(production_id,scene_id,kind,language,storage_key,manifest,license_name,license_url,source_type,start_seconds,gain_db) VALUES($1,$2,$3,'pt-BR',$4,$5,$6,$7,$8,$9,$10) RETURNING id",[productionId,scene.rows[0].id,kind,key,JSON.stringify({file_name:file.name,content_type:file.type,size_bytes:bytes.length}),licenseName||"Original",licenseUrl||null,sourceType,startSeconds,gainDb]);
    await c.query("COMMIT");uploadedKey=undefined;
