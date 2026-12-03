@@ -19,12 +19,23 @@ async function askValidated<T>(system:string,user:string,modelName:string|undefi
   throw new Error("Resposta inválida do agente "+agent+": "+lastIssue);
 }
 
-const researchSchema=z.object({
+const asText=(value:unknown):string=>{if(typeof value==="string")return value;if(value==null)return "";if(typeof value==="number"||typeof value==="boolean")return String(value);if(typeof value==="object"){const o=value as Record<string,unknown>;return String(o.text??o.fact??o.claim??o.description??o.title??o.name??JSON.stringify(value))}return String(value)};
+const researchSchema=z.preprocess((value:any)=>{
+  const v=value&&typeof value==="object"?value:{};
+  const refs=Array.isArray(v.educational_references)?v.educational_references:[];
+  const sources=Array.isArray(v.research_sources)?v.research_sources:[];
+  return {
+    facts_to_verify:(Array.isArray(v.facts_to_verify)?v.facts_to_verify:[]).map(asText),
+    educational_references:refs.map((x:any)=>({claim:asText(x?.claim??x?.text??x?.fact??x),source_url:typeof (x?.source_url??x?.url)==="string"?(x.source_url??x.url):null})),
+    safety_considerations:(Array.isArray(v.safety_considerations)?v.safety_considerations:[]).map(asText),
+    research_sources:sources.map((x:any)=>typeof x==="string"?({title:"Fonte de pesquisa",url:"",extract:x}):({title:asText(x?.title??x?.name??"Fonte"),url:asText(x?.url??x?.source_url??""),extract:asText(x?.extract??x?.snippet??x?.description??x?.text??"")}))
+  };
+},z.object({
   facts_to_verify:z.array(z.string()),
   educational_references:z.array(z.object({claim:z.string(),source_url:z.string().nullable()})),
   safety_considerations:z.array(z.string()),
   research_sources:z.array(z.object({title:z.string(),url:z.string(),extract:z.string()}))
-});
+}));
 const writerSchema=z.object({title:z.string(),synopsis:z.string(),scenes:z.array(z.object({number:z.number(),duration_seconds:z.number(),setting:z.string(),action:z.string(),dialogue:z.array(z.object({speaker:z.string(),text:z.string(),emotion:z.string()}))}))});
 const artSchema=z.object({visual_style:z.string(),palette:z.array(z.string()),composition_rules:z.array(z.string()),character_style_guides:z.record(z.string()),location_style_guides:z.record(z.string())});
 const characterSchema=z.object({characters:z.array(z.object({name:z.string(),silhouette:z.string(),palette:z.array(z.string()),proportions:z.string(),expressions:z.array(z.string()),articulated_parts:z.array(z.string()),bones:z.array(z.object({name:z.string(),parent:z.string().nullable(),pivot:z.object({x:z.number(),y:z.number()})})),mouth_visemes:z.array(z.string()),voice_profile:z.string()}))});
