@@ -21,7 +21,7 @@
 - [x] Render worker com fila, leases, heartbeat, retomada e cache versionado pelos inputs do rig e da animação.
 - [x] FFmpeg H.264/AAC, movimento de câmera, thumbnail e validação por ffprobe.
 - [x] S3/R2, assets persistidos e URLs assinadas.
-- [x] Aprovação humana autenticada do proprietário depois de auditoria aprovada.
+- [x] Aprovação ou rejeição humana autenticada pelo proprietário, com identidade do revisor e notas registradas após auditoria.
 - [x] MCP Streamable HTTP com tokens HMAC, permissões, expiração, quota, revogação e sessão vinculada ao proprietário.
 - [x] Cadastro/login/logout, senha scrypt, sessão HMAC HttpOnly e expiração/revogação no banco.
 - [x] Isolamento por conta de produções, personagens e operações MCP.
