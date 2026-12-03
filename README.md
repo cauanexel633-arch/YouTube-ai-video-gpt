@@ -1,45 +1,43 @@
 # YouTube AI Video GPT
 
-Estúdio modular de produção de desenhos infantis 2D. O dashboard/API coordenam solicitações; workers persistentes fazem planejamento e renderização fora da Vercel.
+Estúdio modular para produzir desenhos infantis 2D originais. O dashboard/API coordenam solicitações; workers persistentes fazem planejamento, animação e renderização fora da Vercel.
 
-## Arquitetura integrada
-- Next.js + TypeScript: dashboard, API, consulta de jobs, aprovação e links temporários.
-- Neon PostgreSQL: produções, agentes, skills, personagens, versões, cenas, timelines, assets, aprovações e filas.
-- OpenRouter: agentes de texto com saída JSON validada.
+## Arquitetura
+- Next.js + TypeScript: dashboard, API, autenticação, editor visual, aprovação e links temporários.
+- Neon PostgreSQL: produções, agentes, skills e revisões, personagens privados e versões, cenas, timelines, assets, áudio, aprovações e filas.
+- OpenRouter: agentes de texto com fallback, cache persistente e rate limit compartilhado.
 - Worker multiagente: pesquisa preliminar, Bíblia/roteiro, direção de arte, design de personagens, cenografia e auditoria.
-- Piper: síntese local de fala em pt-BR a partir de modelo configurado; Rhubarb opcional para alinhamento de visemas.
-- Godot 4: scaffold experimental; o renderer ativo de produção é Sharp + FFmpeg.
-- ComfyUI opcional + Sharp + FFmpeg: fundos ilustrados, composição vetorial 2D, movimento de câmera, áudio e codificação MP4.
-- S3 compatível/Cloudflare R2: arquivos e URLs assinadas.
-- MCP Streamable HTTP: solicitações remotas autenticadas por tokens com escopos.
+- Piper: síntese local de fala pt-BR; Rhubarb opcional para alinhamento de visemas.
+- Sharp + FFmpeg: sprites cut-out articulados, keyframes de ossos, IK 2D, composição, áudio e MP4 H.264/AAC.
+- ComfyUI opcional para fundos; fallback vetorial.
+- S3 compatível/Cloudflare R2: arquivos, previews e URLs assinadas.
+- MCP Streamable HTTP: tokens HMAC com escopos, quota e isolamento por proprietário.
 
 ## Instalação
-1. Copie `.env.example` para `.env.local` e configure `DATABASE_URL`, `AUTH_SECRET` (32+ caracteres), `OPENROUTER_API_KEY`, `APPROVAL_SECRET`, Piper e S3/R2. A primeira conta cadastrada recebe o papel de administrador.
+1. Copie `.env.example` para `.env.local` e configure `DATABASE_URL`, `AUTH_SECRET` (32+ caracteres), `OPENROUTER_API_KEY`, Piper, FFmpeg e S3/R2.
 2. Execute `npm install`.
-3. Aplique no Neon, nesta ordem, todas as migrações `db/migrations/0001_init.sql` até `db/migrations/0009_user_roles.sql`.
+3. Aplique no Neon, nesta ordem, todas as migrações `db/migrations/0001_init.sql` até `db/migrations/0011_mcp_token_ownership.sql`.
 4. Execute `npm run dev` para o dashboard.
 5. Em outro processo execute `npm run worker` para o pipeline multiagente.
-6. Em um worker de renderização com FFmpeg, Piper e acesso S3 execute `npm run render-worker`.
-7. Para MCP remoto execute `npm run mcp`; crie um token com `npm run mcp:token -- "Nome" "create_episode,get_job_status,get_episode_result,list_characters,get_character,list_skills,cancel_job" 30`.
+6. Em um worker com FFmpeg, Piper e acesso S3/R2 execute `npm run render-worker`.
+7. Para MCP remoto execute `npm run mcp`. Para gerar um token pela CLI, configure `MCP_OWNER_USER_ID` com o UUID da conta proprietária e execute `npm run mcp:token -- "Nome" "create_episode,get_job_status,get_episode_result,list_characters,get_character,list_skills,cancel_job" 30`. Administradores também podem gerir tokens no dashboard.
 
-## Recursos do dashboard
-- `/login`: cadastro e autenticação.
+## Recursos
+- `/login`: cadastro e autenticação; a primeira conta recebe papel de administrador.
 - `/settings/providers`: modelos, fallback, timeout, retries, cache e limite RPM (administrador).
-- `/assets`: biblioteca de arquivos gerados.
-- `/assets/audio`: upload de música/SFX por cena, com confirmação de direitos e metadados de licença.
+- `/characters`: biblioteca privada, edição e versionamento de personagens.
+- `/editor/{productionId}`: canvas interativo, camadas, keyframes, bones, IK, áudio e preview.
+- `/assets`: biblioteca com previews, substituição de áudio e remoção de arquivos.
+- `/assets/audio`: upload de música/SFX por cena, com declaração de direitos e metadados de licença.
+- `/mcp`: gestão administrativa de tokens de acesso.
 
-## Scripts
-- `dev`, `build`, `start`, `typecheck`
-- `worker`: pré-produção multiagente
-- `render-worker`: renderização MP4 após aprovação humana
-- `mcp`: servidor MCP remoto
-- `mcp:token`: gera token mostrado uma única vez e persiste apenas HMAC
+## Produção e aprovação
+O proprietário autenticado da produção faz a aprovação humana depois da auditoria automática. A aprovação cria uma tarefa na fila de renderização. O render worker só processa produções aprovadas. O dashboard e o MCP só retornam URLs assinadas para arquivos existentes e não removidos.
 
-## Aprovação e entrega
-A produção passa por revisão humana obrigatória. Configure `APPROVAL_SECRET` e envie `POST /api/jobs/{id}/approve` com `Authorization: Bearer <segredo>`. O render worker então processa a fila. O dashboard e MCP só retornam URLs assinadas quando o MP4 existe no storage e o registro final foi persistido.
+## Estado honesto do renderer
+O renderer agora cria personagens cut-out vetoriais com hierarquia de torso, cabeça, braços, antebraços, coxas e pernas; aceita keyframes por osso e IK de duas articulações para as mãos. A animação de ossos é rasterizada em sequência de poses e codificada pelo FFmpeg; poses sem movimento ósseo são rasterizadas uma única vez para economizar recursos. O lip-sync gera overlays transparentes por visema a partir dos cues do Rhubarb. O editor permite selecionar camadas, arrastar personagens, adicionar keyframes de ossos/IK e visualizar faixas de áudio com prévia sincronizada.
 
-## Estado honesto do renderizador
-A versão atual produz um **animatic 2D funcional**: composição vetorial simplificada, sprites independentes por personagem, keyframes de posição/rotação, overlays iniciais de lip-sync, diálogos Piper e mixagem procedural ou por cena de música/SFX com metadados de licença. Ainda não equivale a animação de estúdio: faltam rigging com bones/IK e deformação de membros, keyframes por osso e editor profissional com timeline visual completa. O lip-sync atual é aproximado e não deve ser confundido com animação facial avançada.
+Ainda há limites: o rig é cut-out 2D com articulações rígidas, não skinning/deformação de malha; os sprites faciais e visemas são estilizados e sua posição é aproximada; o preview do editor é uma prévia vetorial simplificada, não uma reprodução pixel a pixel do render final. Licenças de áudio são registradas com declaração do usuário, não verificadas automaticamente.
 
 ## Operação
-A Vercel não executa renderização longa. Use processos/containers independentes para os dois workers. Configure CPU, memória, FFmpeg, Piper e modelo pt-BR adequados. Não coloque chaves no frontend. Faça backup do Neon antes de aplicar migrations em produção.
+A Vercel não executa renderizações longas. Use processos/containers independentes para os workers de pré-produção, renderização e MCP. Configure CPU, memória, FFmpeg, Piper e modelo pt-BR adequados. Não coloque chaves no frontend. Faça backup do Neon antes de aplicar migrações em produção.
