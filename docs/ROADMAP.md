@@ -9,6 +9,7 @@
 - [x] ComfyUI opcional para fundos; fallback vetorial.
 - [x] Biblioteca de personagens privada por proprietário, com criação, edição, exclusão e versionamento.
 - [x] Rig cut-out hierárquico com pivôs para torso/cabeça/membros, rotação por osso e IK 2D de duas articulações para mãos.
+- [x] Tracks faciais de piscar, direção dos olhos, sobrancelhas e abertura da boca, com preview no editor e renderização no worker.
 - [x] Rasterização otimizada de poses ósseas e composição dos sprites no FFmpeg.
 - [x] Rhubarb por fala/personagem; visemas convertidos em sprites transparentes e overlays temporizados na boca.
 - [x] Editor visual inicial: seleção de camadas, arrastar personagens, tracks de raiz/osso/IK, criação/edição/exclusão de keyframes, interpolação e preview.
