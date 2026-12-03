@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { signedObjectUrl,deleteObject,putObject } from "@/lib/storage";\nimport { randomUUID } from "node:crypto";
+import { signedObjectUrl,deleteObject,putObject } from "@/lib/storage";
+import { randomUUID } from "node:crypto";
 export const runtime="nodejs";
 export async function GET(req:Request){
  const user=await requireUser(req);if(!user)return NextResponse.json({error:"Autenticação necessária"},{status:401});
